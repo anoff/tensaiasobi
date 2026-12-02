@@ -88,5 +88,9 @@ npm run ios:device   # build, sign and install on your iPhone
 ```
 See [AppStore.md](AppStore.md) for setup, keeping the 7-day free signing fresh automatically, sideloading the CI build, and the App Store path.
 
+## Browser Back and swipe-back
+
+The app plants a history guard under the hash router so browser Back and Android swipe-back stay inside the app instead of leaving the site. In-app navigation is unchanged: game links (`#/maze`), the Parents' guide (`#/guide`), the in-game and guide Back buttons, menus, the parent gate, and the PWA update bar. `overscroll-behavior: none` on `html` and `body` reduces pull-to-refresh and overscroll; vertical scrolling on the home screen and the Parents' guide still works. iOS edge-swipe is an OS gesture, so the history guard is the backstop if the swipe still goes through.
+
 ## 🤝 Contributing
 Feel free to fork this project and add your own mini-games using React components. Just keep the dependencies light and the UI chunky!
