@@ -414,10 +414,12 @@ export function PuzzleGame() {
   };
 
   // Hardware Back (App.tsx fires 'app-back') leaves a puzzle for the gallery, like the back pill.
+  // Drop the listener in the handler so a second Back (before the effect re-runs) can leave for the menu.
   useEffect(() => {
     if (inGallery) return;
     const onBack = (e: Event) => {
       e.preventDefault();
+      window.removeEventListener('app-back', onBack);
       playPop();
       setDrag(null);
       dragStartRef.current = null;

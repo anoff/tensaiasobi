@@ -22,11 +22,18 @@
     :root { --game-tile: 4.5rem; --game-scale: 0.6; }
   }
 
+  /* Block pull-to-refresh, overscroll chaining, and (where the browser allows)
+     edge-swipe back. iOS edge-swipe is OS-level; the history guard is the backstop.
+     pan-y keeps vertical scrolling working on the home screen and Parents' guide. */
+  html {
+    overscroll-behavior: none;
+    touch-action: pan-y;
+  }
   body {
-    overscroll-behavior-y: contain; /* Prevents pull-to-refresh */
+    overscroll-behavior: none;
     user-select: none; /* Prevents text highlighting on accidental long-press */
     -webkit-touch-callout: none; /* Disables iOS popup menu on long press */
-    touch-action: pan-y; /* Allows vertical swipe scrolling, disables double-tap zoom */
+    touch-action: pan-y;
     @apply bg-[#ffe7c2] text-[#2a1c14] overflow-hidden w-screen h-[100dvh];
   }
 }
