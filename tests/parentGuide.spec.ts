@@ -103,7 +103,7 @@ test.describe("Parents' guide", () => {
     await expect(copy).toContainText('✓');
     const clipboardText = () =>
       page.evaluate(() => (navigator as unknown as { clipboard: { readText: () => Promise<string> } }).clipboard.readText());
-    expect(await clipboardText()).toBe('https://asobi.anoff.io/#/maze');
+    expect(await clipboardText()).toBe('https://tensai.anoff.app/#/maze');
     await expect(copy).toContainText('🔗', { timeout: 3000 });
   });
 

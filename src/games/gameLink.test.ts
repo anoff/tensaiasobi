@@ -22,7 +22,7 @@ describe('hash routes', () => {
 
 describe('gameUrl', () => {
   it('points at the public web build', () => {
-    expect(gameUrl('maze')).toBe('https://asobi.anoff.io/#/maze');
+    expect(gameUrl('maze')).toBe('https://tensai.anoff.app/#/maze');
     expect(routeFromHash(new URL(gameUrl('towerSort')).hash)).toBe('towerSort');
   });
 });

@@ -3,7 +3,7 @@ give your kids something to do
 
 A modern, lightning-fast static web app designed for young children (ages 3-8). This project provides quick, educational, and fun mini-games perfect for short bursts of playtime, like waiting at a restaurant. 
 
-**Live Demo:** [Insert GitHub Pages Link Here]
+**Live site:** [https://asobi.anoff.io](https://asobi.anoff.io) (GitHub Pages, current). Intended host: [https://tensai.anoff.app](https://tensai.anoff.app) once Cloudflare Pages is connected.
 
 ## 🎯 Project Goals
 - **Instant Load & Performance:** Powered by Vite and React for snappy state transitions and rendering.
@@ -12,11 +12,11 @@ A modern, lightning-fast static web app designed for young children (ages 3-8). 
 - **Restaurant-Safe:** Muted by default. Relies on visual feedback (confetti, screen flashes, emojis) instead of sound effects.
 
 ## 🛠️ Tech Stack
-- **Bundler & Tooling:** Vite (Fast, optimized production builds for GitHub Pages)
+- **Bundler & Tooling:** Vite (Fast, optimized production builds)
 - **Frontend Framework:** React 18+ (Component-based architecture for game states)
 - **Styling:** Tailwind CSS (For rapid, responsive layout development and heavy interactive feedback)
 - **State Persistence:** Web Storage API (`localStorage`)
-- **Hosting:** GitHub Pages
+- **Hosting:** GitHub Pages (current live site) and Cloudflare Pages (native Git connection)
 
 ## 🕹️ The Games
 
@@ -74,12 +74,35 @@ The home screen sorts games into four colour-coded shelves. The 🧸 Preschool /
    npm run dev
    
    ```
- 4. **Build for GitHub Pages:**
+ 4. **Build for production:**
    ```bash
    npm run build
    npm run preview
-   
    ```
+
+   `vite.config.ts` uses `base: process.env.VITE_BASE_PATH || './'`. Leave `VITE_BASE_PATH` unset (or set it to `/`) for a root-safe build, which is what Cloudflare Pages needs. GitHub Pages production sets `VITE_BASE_PATH=/`. PR previews set `VITE_BASE_PATH=/pr-preview/pr-N/`. The Capacitor iOS build (`npm run build:ios`) leaves it unset and disables the service worker.
+
+## Cloudflare Pages (native Git) setup
+
+This repo has no Pages Functions and no `wrangler.toml`. Do not add one: in a git-connected Pages project the Wrangler file locks dashboard build fields.
+
+GitHub Pages stays the live deploy until the Cloudflare site is confirmed live. That is a team default, and Andreas can override it.
+
+In the Cloudflare dashboard:
+
+1. Pages → Create → Connect to Git → `anoff/tensaiasobi`.
+2. Project name: `tensaiasobi`.
+3. Production branch: `master`.
+4. Framework preset: Vite.
+5. Build command: `npm run build`.
+6. Output directory: `dist`.
+7. Environment variables (Production and Preview): `NODE_VERSION=22`. Vite 8 needs `^20.19.0 || >=22.12.0`. GitHub Actions web builds use Node 20; the iOS workflow uses 22. The current Pages v3 build image already defaults to Node 22, but set it so an older image still builds. Do not set `VITE_BASE_PATH` (the default `./` base is root-safe). Do not add `CLOUDFLARE_*` secrets; this setup does not use wrangler-action.
+8. Custom domain: `tensai.anoff.app`, with a DNS CNAME for `tensai` pointing at `tensaiasobi.pages.dev`.
+
+The PWA manifest `scope` and `start_url` follow Vite `base` (not a hardcoded host), so a root build is root-safe and PR previews keep working under `/pr-preview/pr-N/`.
+
+GitHub Pages keeps using `asobi.anoff.io` (`cname: asobi.anoff.io` in `.github/workflows/deploy.yml`). PR preview comments stay on that host, because that is where `/pr-preview/pr-N/` is published. Do not point the GitHub Pages CNAME at `tensai.anoff.app`.
+
 ## 📱 iOS App
 The same app ships as a native iPhone/iPad app via Capacitor (`ios/`). With a Mac and a free Apple ID:
 ```bash
