@@ -50,17 +50,20 @@ test.describe('Magic Puzzle drag and drop', () => {
     await expect(page.getByText(/Superb/)).toBeVisible();
   });
 
-  test('hard is a 4×4 that can be solved by dragging, with tap-sized slots', async ({ page }) => {
+  test('hard is a 5×5 that can be solved by dragging, with tap-sized slots', async ({ page }) => {
     await openPuzzle(page, 'big', 'hard');
-    await expect(page.getByTestId('puzzle-tray-piece')).toHaveCount(16);
+    await expect(page.getByTestId('puzzle-tray-piece')).toHaveCount(25);
     const slot = await page.locator('[data-puzzle-slot="0"]').boundingBox();
     expect(slot!.width).toBeGreaterThanOrEqual(64);
-    for (let placed = 0; placed < 16; placed++) {
+    for (let placed = 0; placed < 25; placed++) {
       const id = await firstTrayPieceId(page);
+      const piece = page.locator(`[data-testid="puzzle-tray-piece"][data-piece-id="${id}"]`);
+      // Later tray pieces sit off to the right; scroll them into the tray before dragging.
+      await piece.scrollIntoViewIfNeeded();
       const from = await center(page, `[data-testid="puzzle-tray-piece"][data-piece-id="${id}"]`);
       const to = await center(page, `[data-puzzle-slot="${id}"]`);
       await mouseDrag(page, from, to);
-      await expect(page.getByTestId('puzzle-tray-piece')).toHaveCount(15 - placed);
+      await expect(page.getByTestId('puzzle-tray-piece')).toHaveCount(24 - placed);
     }
     await expect(page.getByText(/Superb/)).toBeVisible();
   });
@@ -105,7 +108,7 @@ test.describe('Magic Puzzle drag with touch', () => {
 
   test('a sideways swipe on a piece scrolls the tray instead of grabbing it', async ({ page }) => {
     await openPuzzle(page, 'big', 'hard');
-    await expect(page.getByTestId('puzzle-tray-piece')).toHaveCount(16);
+    await expect(page.getByTestId('puzzle-tray-piece')).toHaveCount(25);
     const tray = page.getByTestId('puzzle-tray-piece').first().locator('..');
     const from = await center(page, '[data-testid="puzzle-tray-piece"]:nth-child(3)');
 
@@ -117,13 +120,13 @@ test.describe('Magic Puzzle drag with touch', () => {
     await touch('touchEnd');
 
     expect(await tray.evaluate((el) => el.scrollLeft)).toBeGreaterThan(50);
-    await expect(page.getByTestId('puzzle-tray-piece')).toHaveCount(16);
+    await expect(page.getByTestId('puzzle-tray-piece')).toHaveCount(25);
     await expect(page.locator('[data-puzzle-slot] [data-testid="puzzle-tray-piece"]')).toHaveCount(0);
   });
 });
 
 // One tile per picture in public/puzzles (src/data/puzzleImages.ts).
-const PUZZLE_COUNT = readdirSync(new URL('../public/puzzles/', import.meta.url)).filter((f) => f.endsWith('.svg')).length;
+const PUZZLE_COUNT = readdirSync(new URL('../public/puzzles/', import.meta.url)).filter((f) => f.endsWith('.webp')).length;
 
 test.describe('Magic Puzzle gallery', () => {
   const columns = (page: Page) =>
@@ -192,5 +195,36 @@ test.describe('Magic Puzzle gallery', () => {
     // Back from the gallery leaves the game, as before.
     await page.getByTestId('home-button').click();
     await expect(page.getByTestId('launch-puzzle')).toBeVisible();
+  });
+});
+
+test.describe('Magic Puzzle levels', () => {
+  for (const band of ['little', 'big'] as const) {
+    test(`${band}: every level is open and the age switch only sets the start`, async ({ page }) => {
+      await openGame(page, 'launch-puzzle', band);
+      await page.getByTestId('puzzle-tile').first().click();
+      const start = band === 'little' ? 'easy' : 'medium';
+      await expect(page.getByTestId(`difficulty-${start}`)).toHaveAttribute('aria-pressed', 'true');
+      for (const [level, pieces] of [['easy', 4], ['medium', 9], ['hard', 25]] as const) {
+        const button = page.getByTestId(`difficulty-${level}`);
+        await expect(button).toBeEnabled();
+        await button.click();
+        await expect(button).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.getByTestId('puzzle-tray-piece')).toHaveCount(pieces);
+      }
+    });
+  }
+
+  test('the play view fits a phone screen without scrolling, on every level', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openPuzzle(page);
+    for (const level of ['easy', 'medium', 'hard'] as const) {
+      await page.getByTestId(`difficulty-${level}`).click();
+      await expect(page.getByTestId('puzzle-tray-piece').first()).toBeVisible();
+      const overflow = await page.locator('main').evaluate((main) => main.scrollHeight - main.clientHeight);
+      expect(overflow).toBeLessThanOrEqual(0);
+      const board = await page.locator('[data-puzzle-slot="0"]').locator('..').boundingBox();
+      expect(board!.width).toBeGreaterThan(290);
+    }
   });
 });

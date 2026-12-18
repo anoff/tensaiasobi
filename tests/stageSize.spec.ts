@@ -18,8 +18,8 @@ test.describe('Hard mode keeps targets tap-sized', () => {
     expect(box!.width).toBeGreaterThanOrEqual(56);
   });
 
-  test('Magic Puzzle grows 2×2 → 3×3 → 4×4', async ({ page }) => {
-    const pieces = { easy: 4, medium: 9, hard: 16 } as const;
+  test('Magic Puzzle grows 2×2 → 3×3 → 5×5', async ({ page }) => {
+    const pieces = { easy: 4, medium: 9, hard: 25 } as const;
     for (const [band, diff] of ALL_LEVELS) {
       await openGame(page, 'launch-puzzle', band);
       await page.getByTestId('puzzle-tile').first().click();

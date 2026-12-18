@@ -45,7 +45,7 @@ The home screen sorts games into four colour-coded shelves. The 🧸 Preschool /
 - **Match 🐯**: memory pairs.
 - **Shadow 🔦**: identify a silhouette with a flashlight. *(preschool)*
 - **Pearl Finder 🤿**: sort pearls into matching clams. *(preschool)*
-- **Magic Puzzle 🧩**: interlocking SVG jigsaw.
+- **Magic Puzzle 🧩**: interlocking SVG jigsaw. Opens on a picture gallery. Easy is 2×2, medium 3×3, hard 5×5 (hard also hides the picture hints in the empty slots). Every level is open for both age groups; the age switch only picks the starting level (easy for preschool, medium for school). The play view has one compact top bar (Back, level picker, Show Picture, Reset) and no title or helper caption. On phones the board fills the width above a sideways-scrolling piece tray; from tablet width up the board sits beside a vertical 2–3 column tray. The 16 pictures are 1024×1024 WebP illustrations in public/puzzles/.
 - **Tower Sort 🗼**: stack matching emojis. *(school)*
 
 **📒 Sticker Book**: every finished round earns the next drawn sticker on that game's shelf (12 per shelf, plus character moods and a scene set), at most 5 a day. Stars buy accessories (hats, bows, glasses…) to drag onto any sticker.
