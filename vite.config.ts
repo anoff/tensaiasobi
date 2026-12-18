@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => ({
       registerType: 'prompt',
       injectRegister: false,
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}'],
         // Printing is a rare grown-up action: keep its art and the PDF libraries out of the install-time
         // precache and cache them on first use instead.
         globIgnores: PRINT_ASSETS,

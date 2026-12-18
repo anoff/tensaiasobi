@@ -30,7 +30,7 @@ When picking this up, start at Slice C if two kids share a phone. Product beats 
 
 ## Slice F — art direction (gradual)
 
-- [ ] **SVG for signature surfaces.** Emoji stays the iteration language. Menu launchers stay emoji — custom candy SVGs looked worse and sat off-center. Puzzle art in `public/puzzles/` is the existing SVG path to build on, not the home grid.
+- [ ] **SVG for signature surfaces.** Emoji stays the iteration language. Menu launchers stay emoji — custom candy SVGs looked worse and sat off-center. Puzzle art in `public/puzzles/` (WebP illustrations since the puzzle redo) is the existing picture path to build on, not the home grid.
 
 ---
 
