@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useMemo, useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { useState, useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import GameConfetti from '../components/GameConfetti';
 import DifficultySelector from '../components/DifficultySelector';
 import type { GameDifficulty } from '../types/game';
@@ -197,6 +197,9 @@ export function PuzzleGame() {
     scrolled: boolean;
   } | null>(null);
   const trayRef = useRef<HTMLDivElement>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
+  // Side tray (md+) copies the board height so their top and bottom edges line up.
+  const [boardHeight, setBoardHeight] = useState<number | null>(null);
   const suppressClickRef = useRef(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [isSolved, setIsSolved] = useState(false);
@@ -444,6 +447,14 @@ export function PuzzleGame() {
     return () => window.removeEventListener('app-back', onBack);
   }, [inGallery, playPop]);
 
+  useLayoutEffect(() => {
+    const board = boardRef.current;
+    if (!board) return;
+    const observer = new ResizeObserver(() => setBoardHeight(board.getBoundingClientRect().height));
+    observer.observe(board);
+    return () => observer.disconnect();
+  }, [inGallery]);
+
   // Coming back from a puzzle puts the gallery where the child left it.
   useLayoutEffect(() => {
     if (inGallery) scrollParent(rootRef.current).scrollTop = galleryScrollRef.current;
@@ -567,6 +578,7 @@ export function PuzzleGame() {
         {/* The board is the largest square that fits the space left for it. */}
         <div className="flex-1 min-h-0 w-full md:w-auto flex items-center justify-center relative [container-type:size]">
           <div
+            ref={boardRef}
             style={{ width: 'min(100cqw, 100cqh, 68dvh, 560px)', borderColor: INK, boxShadow: hardShadow(5, 6) }}
             className={`grid gap-0 aspect-square justify-center items-center relative rounded-[2rem] p-2 bg-[#fff8ec] border-[3px] ${getGridColsClass()}`}>
 
@@ -652,8 +664,8 @@ export function PuzzleGame() {
           <div
             ref={trayRef}
             data-testid="puzzle-tray"
-            className="w-full shrink-0 min-h-[96px] p-2.5 flex gap-3 overflow-x-auto items-center justify-start scrollbar-thin bg-[#fff8ec] border-[3px] rounded-2xl md:w-[220px] lg:w-[260px] md:min-h-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:content-start md:justify-items-center md:overflow-x-hidden md:overflow-y-auto md:p-3"
-            style={{ borderColor: INK }}
+            className="w-full shrink-0 min-h-[96px] p-4 flex gap-4 overflow-x-auto items-center justify-start scrollbar-thin bg-[#fff8ec] border-[3px] rounded-2xl md:w-[220px] lg:w-[280px] md:min-h-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:content-start md:justify-items-center md:overflow-x-hidden md:overflow-y-auto md:p-4 md:self-center md:h-[var(--board-h)]"
+            style={{ borderColor: INK, '--board-h': boardHeight ? `${boardHeight}px` : undefined } as CSSProperties}
           >
             {isSyncing ? (
               <div className="w-full text-center text-xs font-extrabold text-[#6b5a4c] py-4 md:col-span-full">
@@ -696,7 +708,7 @@ export function PuzzleGame() {
           </div>
         ) : (
           /* Solved: celebration strip where the tray was */
-          <div className="w-full shrink-0 flex flex-col items-center justify-center gap-3 md:w-[220px] lg:w-[260px]">
+          <div className="w-full shrink-0 flex flex-col items-center justify-center gap-3 md:w-[220px] lg:w-[280px]">
             <div className="text-[#2a1c14] font-black text-base text-center animate-bounce">
               {t.puzzleGame?.victory || '🎉 Puzzle solved!'}
             </div>
